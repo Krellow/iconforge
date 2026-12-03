@@ -1,6 +1,49 @@
 {
   "version": 1,
   "icons": {
+    "bingecat": {
+      "name": "Bingecat",
+      "url": "https://bingecat.com/",
+      "tags": [],
+      "origin": "site:manifest",
+      "style": {
+        "bg": {
+          "mode": "transparent",
+          "color": "#1c1c1e",
+          "color2": "#3a3a3c",
+          "angle": 135
+        },
+        "radius": 22,
+        "padding": 16,
+        "offset_x": 0,
+        "offset_y": 0,
+        "trim": true,
+        "remove_bg": {
+          "mode": "none",
+          "tolerance": 24
+        },
+        "upscale": "none",
+        "recolor": null,
+        "border": {
+          "width": 0,
+          "color": "#ffffff"
+        },
+        "shadow": false,
+        "label": {
+          "text": "",
+          "color": "#ffffff",
+          "size": 13,
+          "position": "bottom",
+          "bold": true,
+          "band": false
+        }
+      },
+      "sizes": [
+        256
+      ],
+      "created": "2026-12-03T10:22:07Z",
+      "updated": "2026-12-03T10:22:07Z"
+    },
     "cncverse": {
       "name": "Cncverse",
       "url": "https://cncverse.dpdns.org/",
