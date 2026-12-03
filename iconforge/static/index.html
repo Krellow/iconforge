@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IconForge</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="favicon.svg" alt=""> IconForge</div>
+  <nav>
+    <button data-tab="create" class="active">Create</button>
+    <button data-tab="library">Library</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div id="ai-status" class="pills"></div>
+</header>
+
+<main>
+  <!-- CREATE -->
+  <section id="tab-create" class="tab active">
+    <aside class="queue-col">
+      <h3>Queue</h3>
+      <textarea id="bulk" placeholder="One per line:&#10;GitHub&#10;1337x.to&#10;FileChef | filechef.org"></textarea>
+      <div class="row">
+        <button id="add-queue" class="primary">Add &amp; search</button>
+        <label class="check"><input type="checkbox" id="opt-web" checked> web search</label>
+      </div>
+      <ul id="queue"></ul>
+    </aside>
+
+    <section class="cands-col">
+      <div class="cands-head">
+        <h3 id="cands-title">Candidates</h3>
+        <span id="cands-info" class="muted"></span>
+      </div>
+      <div id="cands" class="muted empty">Add names or URLs on the left. Paste (Ctrl+V) or drop an image anywhere to use it directly.</div>
+      <div class="manual">
+        <h4>Manual</h4>
+        <div class="row wrap">
+          <label class="btn">Upload<input type="file" id="upload" accept="image/*,.ico,.svg" hidden></label>
+          <input id="img-url" placeholder="Image URL" class="grow">
+          <button id="use-url">Use URL</button>
+        </div>
+        <div class="row wrap">
+          <input id="gen-prompt" placeholder="AI prompt (optional; blank = default icon prompt)" class="grow">
+          <button id="generate">Generate with AI</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="editor-col">
+      <div class="preview-wrap">
+        <div class="preview checker"><img id="preview" alt=""></div>
+        <div class="minis">
+          <div class="mini dark"><img id="pv-256d" alt=""><span>dark</span></div>
+          <div class="mini light"><img id="pv-256l" alt=""><span>light</span></div>
+          <div class="mini dark tiny"><img id="pv-64" alt=""><span>64</span></div>
+        </div>
+      </div>
+      <div id="editor" class="controls disabled">
+        <fieldset>
+          <legend>Icon</legend>
+          <label>Name <input id="f-name"></label>
+          <label>Website <input id="f-url" placeholder="https://"></label>
+          <label>Tags <input id="f-tags" placeholder="comma separated"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Background</legend>
+          <div class="seg" id="bg-mode">
+            <button data-v="auto">Auto</button><button data-v="solid">Solid</button>
+            <button data-v="gradient">Gradient</button><button data-v="transparent">None</button>
+          </div>
+          <div class="row">
+            <label class="color">Color <input type="color" data-k="bg.color"></label>
+            <label class="color grad-only">To <input type="color" data-k="bg.color2"></label>
+            <label class="grad-only grow">Angle <input type="range" min="0" max="360" data-k="bg.angle"></label>
+          </div>
+          <div class="swatches" id="swatches"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Shape &amp; layout</legend>
+          <label>Corner radius <output></output><input type="range" min="0" max="50" data-k="radius"></label>
+          <label>Padding <output></output><input type="range" min="0" max="40" data-k="padding"></label>
+          <div class="row">
+            <label class="grow">Nudge X <output></output><input type="range" min="-25" max="25" data-k="offset_x"></label>
+            <label class="grow">Nudge Y <output></output><input type="range" min="-25" max="25" data-k="offset_y"></label>
+          </div>
+          <div class="row">
+            <label class="grow">Border <output></output><input type="range" min="0" max="10" step="0.5" data-k="border.width"></label>
+            <label class="color"><input type="color" data-k="border.color"></label>
+          </div>
+          <div class="row wrap">
+            <label class="check"><input type="checkbox" data-k="trim"> Auto-crop</label>
+            <label class="check"><input type="checkbox" data-k="shadow"> Shadow</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Clean up</legend>
+          <label>Remove background
+            <select data-k="remove_bg.mode">
+              <option value="none">Off</option><option value="color">Colour key (flat logos)</option><option value="ai">AI (GPU)</option>
+            </select>
+          </label>
+          <label>Tolerance <output></output><input type="range" min="0" max="120" data-k="remove_bg.tolerance"></label>
+          <label>Upscale
+            <select data-k="upscale">
+              <option value="auto">Auto (AI if small)</option><option value="ai">Always AI</option><option value="none">Plain resize</option>
+            </select>
+          </label>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="recolor-on"> Recolour logo</label>
+            <label class="color"><input type="color" id="recolor-color" value="#ffffff"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Label</legend>
+          <label>Text <input data-k="label.text" placeholder="(none)"></label>
+          <div class="row">
+            <label class="grow">Size <output></output><input type="range" min="6" max="24" data-k="label.size"></label>
+            <label class="color"><input type="color" data-k="label.color"></label>
+          </div>
+          <div class="row wrap">
+            <select data-k="label.position"><option value="bottom">Bottom</option><option value="top">Top</option></select>
+            <label class="check"><input type="checkbox" data-k="label.bold"> Bold</label>
+            <label class="check"><input type="checkbox" data-k="label.band"> Band</label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button id="reset-style">Reset</button>
+          <button id="copy-style" title="Copy this style">Copy style</button>
+          <button id="paste-style" title="Paste copied style">Paste style</button>
+          <span class="grow"></span>
+          <button id="save" class="primary">Save <kbd>Ctrl+S</kbd></button>
+          <button id="save-next" class="primary">Save &amp; next</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="tab-library" class="tab">
+    <div class="row lib-bar">
+      <input id="lib-search" placeholder="Search library…" class="grow">
+      <select id="lib-size"><option value="512">512</option><option value="256">256</option></select>
+      <button id="sync">Commit &amp; push</button>
+    </div>
+    <div id="lib-count" class="muted"></div>
+    <div id="lib-grid" class="lib-grid"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab">
+    <form id="settings-form" class="settings">
+      <label>Gemini API key <span class="muted">(free: resolves names to sites, AI generation)</span>
+        <input type="password" name="gemini_api_key" placeholder="unchanged"></label>
+      <label>Brave Search API key <span class="muted">(web image search)</span>
+        <input type="password" name="brave_api_key" placeholder="unchanged"></label>
+      <label>GitHub repo <span class="muted">(owner/repo, for CDN links)</span>
+        <input name="github_repo"></label>
+      <label>Label font file <span class="muted">(optional .ttf path)</span>
+        <input name="font_path" placeholder="C:\Windows\Fonts\segoeuib.ttf"></label>
+      <label class="check"><input type="checkbox" name="auto_push"> Commit &amp; push automatically after each save</label>
+      <button class="primary">Save settings</button>
+      <p class="muted">Keys are stored only in <code>config.local.json</code> on this PC (git-ignored).</p>
+    </form>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

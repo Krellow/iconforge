@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IconForge Gallery</title>
+<link rel="icon" href="icons/favicon.svg">
+<style>
+:root { --bg:#0f1012; --panel:#17181b; --line:#2c2d33; --text:#e8e8ea; --muted:#8b8c94; --accent:#6d8cff; }
+@media (prefers-color-scheme: light) { :root { --bg:#f4f4f6; --panel:#fff; --line:#dcdce2; --text:#1b1b1f; --muted:#6b6c75; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 "Segoe UI",system-ui,sans-serif; }
+header { position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+h1 { font-size:16px; margin:0; }
+input, select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font:inherit; }
+input { flex:1; min-width:160px; }
+.count { color:var(--muted); font-size:12px; }
+main { padding:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:12px; }
+.item { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 6px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+.item:hover { border-color:var(--accent); }
+.item img { width:80px; height:80px; }
+.item span { font-size:12px; width:100%; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); padding:8px 14px; border-radius:8px; opacity:0; transition:opacity .2s; }
+#toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>IconForge</h1>
+  <input id="q" placeholder="Search icons…" autofocus>
+  <select id="size"><option>512</option><option>256</option></select>
+  <span class="count" id="count"></span>
+</header>
+<main id="grid"></main>
+<div id="toast">Link copied</div>
+<script>
+// Click an icon to copy its jsDelivr link. Shift+click downloads it.
+const repo = location.hostname.endsWith("github.io")
+  ? `${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}` : "";
+let lib = { icons: {} };
+fetch("library.json").then(r => r.json()).then(d => { lib = d; render(); });
+function render() {
+  const q = document.getElementById("q").value.toLowerCase().trim(), size = document.getElementById("size").value;
+  const items = Object.entries(lib.icons).filter(([s, e]) => !q || s.includes(q) || e.name.toLowerCase().includes(q) || (e.tags || []).some(t => t.toLowerCase().includes(q)));
+  document.getElementById("count").textContent = `${items.length} icons`;
+  const grid = document.getElementById("grid"); grid.innerHTML = "";
+  for (const [slug, e] of items) {
+    const d = document.createElement("div"); d.className = "item"; d.title = e.url || e.name;
+    const img = document.createElement("img"); img.loading = "lazy"; img.src = `icons/${size}/${slug}.png`; img.alt = e.name;
+    const span = document.createElement("span"); span.textContent = e.name;
+    d.append(img, span);
+    d.onclick = (ev) => {
+      if (ev.shiftKey) { const a = document.createElement("a"); a.href = img.src; a.download = `${slug}.png`; a.click(); return; }
+      const link = repo ? `https://cdn.jsdelivr.net/gh/${repo}@main/icons/${size}/${slug}.png` : new URL(img.src, location).href;
+      navigator.clipboard.writeText(link);
+      const t = document.getElementById("toast"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1500);
+    };
+    grid.appendChild(d);
+  }
+}
+document.getElementById("q").oninput = render;
+document.getElementById("size").onchange = render;
+</script>
+</body>
+</html>
