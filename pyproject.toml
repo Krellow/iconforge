@@ -12,22 +12,22 @@ dependencies = [
     "python-multipart>=0.0.9",
     "beautifulsoup4>=4.12",
     "resvg-py>=0.2",
+    # AI background removal on the CPU (IS-Net model, downloaded on first use). No PyTorch needed.
+    "onnxruntime>=1.19",
+    "numpy>=1.26",
 ]
 
 [project.optional-dependencies]
-# GPU features: AI background removal + AI upscaling.
-# Install torch with CUDA first (see README), then: uv sync --extra ai
-ai = [
+# Optional: AI upscaling with Real-ESRGAN on an NVIDIA GPU (~5 GB). Without it, icons are
+# resized with Lanczos, which is fine at 256px. Install with: uv sync --extra gpu
+gpu = [
     "torch>=2.4",
     "torchvision>=0.19",
-    "rembg>=2.0.59",
-    # 1.27+ is built for CUDA 13; the cu124 torch below ships CUDA 12 runtime DLLs.
-    "onnxruntime-gpu>=1.19,<1.27",
     "spandrel>=0.4",
 ]
 dev = ["pytest>=8"]
 
-# PyPI only has CPU-only torch wheels for Windows, so without this `uv sync --extra ai`
+# PyPI only has CPU-only torch wheels for Windows, so without this `uv sync --extra gpu`
 # replaces a CUDA torch with the CPU one. Pull torch from the CUDA index instead.
 [[tool.uv.index]]
 name = "pytorch-cu124"

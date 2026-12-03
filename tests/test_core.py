@@ -47,3 +47,21 @@ def test_color_key_removal_and_label():
 def test_transparent_bg_keeps_logo_only():
     m = render_master(logo(), {"bg": {"mode": "transparent"}})
     assert m.getpixel((5, 5))[3] == 0
+
+
+def test_key_out_green_and_magenta():
+    from iconforge.bgremove import key_out
+    for screen, bg in (("green", (0, 255, 0)), ("magenta", (255, 0, 255))):
+        im = Image.new("RGB", (64, 64), bg)
+        im.paste((200, 30, 30) if screen == "green" else (30, 200, 30), (16, 16, 48, 48))
+        out = key_out(im, screen)
+        assert out.getpixel((2, 2))[3] == 0            # screen is transparent
+        assert out.getpixel((32, 32))[3] == 255        # logo stays opaque
+
+
+def test_screen_colour_avoids_logo_colour():
+    from iconforge.bgremove import _screen_for
+    green_logo = Image.new("RGBA", (32, 32), (20, 200, 40, 255))
+    red_logo = Image.new("RGBA", (32, 32), (200, 20, 40, 255))
+    assert _screen_for(green_logo) == "magenta"
+    assert _screen_for(red_logo) == "green"

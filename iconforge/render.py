@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
 
-from . import ai
+from . import ai, bgremove
 from .config import SIZES, merged_style
 
 MASTER = 1024
@@ -144,7 +144,7 @@ def load_font(size: int, bold: bool, custom: str = "") -> ImageFont.ImageFont:
 
 # ---------- main pipeline ----------
 
-def prepare_source(src: Image.Image, style: dict) -> tuple[Image.Image, dict]:
+def prepare_source(src: Image.Image, style: dict, settings: dict | None = None) -> tuple[Image.Image, dict]:
     """Background removal, trim, recolour. Returns the cleaned logo and facts about the original."""
     edge_rgb, opaque = edge_info(src)
     facts = {"edge_rgb": edge_rgb, "opaque": opaque}
@@ -152,8 +152,8 @@ def prepare_source(src: Image.Image, style: dict) -> tuple[Image.Image, dict]:
     mode = style["remove_bg"]["mode"]
     if mode == "color":
         img = remove_bg_color(img, int(style["remove_bg"]["tolerance"]))
-    elif mode == "ai":
-        img = ai.remove_background(img)
+    elif mode in ("ai", "gemini"):
+        img = bgremove.remove(img, mode, settings or {})
     removed = mode != "none"
     if style.get("trim", True):
         img = trim(img, edge_rgb, opaque and not removed)
@@ -184,7 +184,7 @@ def render_master(src: Image.Image, style_overrides: dict | None, settings: dict
                   source_key: str | None = None) -> Image.Image:
     style = merged_style(style_overrides)
     settings = settings or {}
-    logo, facts = prepare_source(src, style)
+    logo, facts = prepare_source(src, style, settings)
 
     size = MASTER
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))

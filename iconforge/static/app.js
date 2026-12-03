@@ -43,27 +43,19 @@ function showTab(name) {
 // ---------- status / settings ----------
 function renderPills(a) {
   // [label, class, tooltip]
-  const bgCpu = a.rembg && !a.rembg_gpu;
-  const pills = [
-    [bgCpu ? "AI background: CPU" : "AI background", a.rembg ? (bgCpu ? "warn" : "on") : "",
-      bgCpu ? "onnxruntime can't use the GPU (CUDA/cuDNN libraries missing or wrong version), so AI background removal runs on the CPU and is slow. See README > GPU features." : ""],
-    ["AI upscale", a.upscaler ? "on" : "", ""],
-    [a.cuda ? `GPU: ${a.device}` : "CPU only", a.cuda ? "on" : "", ""],
-    ...state.settingsPills.map(([n, on]) => [n, on ? "on" : "", ""]),
-  ];
+  const pills = [["AI background", a.bg_local ? "on" : "", "Local IS-Net model on the CPU. 'AI (Gemini)' also needs a Gemini key."]];
+  if (a.upscaler) pills.push(["AI upscale", "on", ""], [a.cuda ? `GPU: ${a.device}` : "CPU only", a.cuda ? "on" : "warn", ""]);
+  pills.push(...state.settingsPills.map(([n, on]) => [n, on ? "on" : "", ""]));
   $("#ai-status").innerHTML = "";
   for (const [n, cls, tip] of pills) {
     const el = document.createElement("span");
     el.className = `pill ${cls}`; el.textContent = n; if (tip) el.title = tip;
     $("#ai-status").appendChild(el);
   }
-}
-
-// The real device is only known once the model has loaded, so re-check after the first AI removal.
-let rembgChecked = false;
-async function recheckAiStatus() {
-  if (rembgChecked) return; rembgChecked = true;
-  try { renderPills((await api("/api/status")).ai); } catch {}
+  // Without the GPU extra, "auto" upscaling is a plain resize; "Always AI" isn't possible.
+  const up = $("#opt-upscale-ai");
+  up.disabled = !a.upscaler;
+  up.textContent = a.upscaler ? "Always AI" : "Always AI (needs GPU extra)";
 }
 
 async function loadStatus() {
@@ -307,7 +299,8 @@ async function updatePreview() {
   // Show "Working…" only if the render is slow (AI steps), so quick edits don't flicker.
   const busy = setTimeout(() => {
     if (seq !== pvSeq) return;
-    $("#pv-busy-text").textContent = it.style.remove_bg?.mode === "ai" ? "Removing background…"
+    const rm = it.style.remove_bg?.mode;
+    $("#pv-busy-text").textContent = rm === "ai" ? "Removing background…" : rm === "gemini" ? "Asking Gemini…"
       : it.style.upscale === "ai" ? "Upscaling…" : "Working…";
     $("#pv-busy").hidden = false;
   }, 200);
@@ -317,7 +310,6 @@ async function updatePreview() {
     if (pvUrl) URL.revokeObjectURL(pvUrl);
     pvUrl = URL.createObjectURL(blob);
     ["#preview", "#pv-256d", "#pv-256l", "#pv-64"].forEach((s) => ($(s).src = pvUrl));
-    if (it.style.remove_bg?.mode === "ai") recheckAiStatus();
   } catch (e) { if (seq === pvSeq) toast(e.message, true); }
   finally { clearTimeout(busy); if (seq === pvSeq) $("#pv-busy").hidden = true; }
 }

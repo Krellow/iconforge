@@ -31,18 +31,25 @@ git clone https://github.com/<owner>/iconforge.git
 
 Then double-click `start.bat`. On first run it installs [uv](https://docs.astral.sh/uv/), which installs Python and the dependencies. The UI opens at http://127.0.0.1:8765.
 
-### GPU features (AI background removal and AI upscaling)
+### AI background removal
 
-Optional. Without them, IconForge falls back to colour-key background removal and plain Lanczos resizing.
+Works out of the box, no GPU needed. Pick it under **Clean up > Remove background**:
+
+- **AI (local, CPU)**: the IS-Net model runs on your CPU (a few seconds per icon). It downloads once, about 170 MB, into `.cache/models`. Only the transparency is computed, so the logo's pixels stay exactly as they are.
+- **AI (Gemini, online)**: nothing to download, but needs a Gemini key and uses its free-tier quota. Gemini redraws the logo on a green (or, for green logos, magenta) background, which is then keyed out, so small details can change.
+- **Colour key**: instant, and enough for most flat logos on a plain background.
+
+Results are cached in `.cache/bg`, so moving sliders doesn't redo the work.
+
+### GPU upscaling (optional)
+
+Icons are 256px, so plain resizing is normally fine. For AI upscaling of tiny sources with Real-ESRGAN on an NVIDIA GPU (adds about 5 GB):
 
 ```bash
-uv sync --extra ai
+uv sync --extra gpu
 ```
 
-This pulls CUDA 12.4 torch from the PyTorch index (configured in `pyproject.toml`), so no separate torch install is needed.
-Needs an NVIDIA driver that supports CUDA 12.4 or newer.
-
-Models download on first use, into `.cache/models` (Real-ESRGAN) and `~/.rembg/models` (BiRefNet, about 1 GB). The header shows which features are active and which GPU is in use.
+This pulls CUDA 12.4 PyTorch from the PyTorch index (configured in `pyproject.toml`) and needs an NVIDIA driver that supports CUDA 12.4 or newer. To remove it again, run `uv sync`.
 
 ### API keys (optional)
 
@@ -50,7 +57,7 @@ Add these under **Settings** in the UI. They're stored only in `config.local.jso
 
 | Key | What it enables | Where to get it |
 |---|---|---|
-| Gemini | Turning a name into its official website, and AI icon generation | [aistudio.google.com](https://aistudio.google.com/apikey) |
+| Gemini | Turning a name into its official website, AI icon generation, and Gemini background removal | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | Brave Search | Web image search | [brave.com/search/api](https://brave.com/search/api/) |
 
 ## Command line

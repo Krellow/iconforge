@@ -104,13 +104,13 @@
           <legend>Clean up</legend>
           <label>Remove background
             <select data-k="remove_bg.mode">
-              <option value="none">Off</option><option value="color">Colour key (flat logos)</option><option value="ai">AI (GPU)</option>
+              <option value="none">Off</option><option value="color">Colour key (flat logos)</option><option value="ai">AI (local, CPU)</option><option value="gemini">AI (Gemini, online)</option>
             </select>
           </label>
           <label>Tolerance <output></output><input type="range" min="0" max="120" data-k="remove_bg.tolerance"></label>
           <label>Upscale
             <select data-k="upscale">
-              <option value="auto">Auto (AI if small)</option><option value="ai">Always AI</option><option value="none">Plain resize</option>
+              <option value="auto">Auto (AI if small)</option><option value="ai" id="opt-upscale-ai">Always AI</option><option value="none">Plain resize</option>
             </select>
           </label>
           <div class="row">
