@@ -1,4 +1,48 @@
 {
   "version": 1,
-  "icons": {}
+  "icons": {
+    "cncverse": {
+      "name": "Cncverse",
+      "url": "https://cncverse.dpdns.org/",
+      "tags": [],
+      "origin": "site:favicon",
+      "style": {
+        "bg": {
+          "mode": "transparent",
+          "color": "#1c1c1e",
+          "color2": "#3a3a3c",
+          "angle": 135
+        },
+        "radius": 22,
+        "padding": 16,
+        "offset_x": 0,
+        "offset_y": 0,
+        "trim": true,
+        "remove_bg": {
+          "mode": "none",
+          "tolerance": 24
+        },
+        "upscale": "auto",
+        "recolor": null,
+        "border": {
+          "width": 0,
+          "color": "#ffffff"
+        },
+        "shadow": true,
+        "label": {
+          "text": "",
+          "color": "#ffffff",
+          "size": 13,
+          "position": "bottom",
+          "bold": true,
+          "band": false
+        }
+      },
+      "sizes": [
+        256
+      ],
+      "created": "2026-12-03T10:18:52Z",
+      "updated": "2026-12-03T10:18:52Z"
+    }
+  }
 }
