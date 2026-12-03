@@ -41,15 +41,36 @@ function showTab(name) {
 }
 
 // ---------- status / settings ----------
+function renderPills(a) {
+  // [label, class, tooltip]
+  const bgCpu = a.rembg && !a.rembg_gpu;
+  const pills = [
+    [bgCpu ? "AI background: CPU" : "AI background", a.rembg ? (bgCpu ? "warn" : "on") : "",
+      bgCpu ? "onnxruntime can't use the GPU (CUDA/cuDNN libraries missing or wrong version), so AI background removal runs on the CPU and is slow. See README > GPU features." : ""],
+    ["AI upscale", a.upscaler ? "on" : "", ""],
+    [a.cuda ? `GPU: ${a.device}` : "CPU only", a.cuda ? "on" : "", ""],
+    ...state.settingsPills.map(([n, on]) => [n, on ? "on" : "", ""]),
+  ];
+  $("#ai-status").innerHTML = "";
+  for (const [n, cls, tip] of pills) {
+    const el = document.createElement("span");
+    el.className = `pill ${cls}`; el.textContent = n; if (tip) el.title = tip;
+    $("#ai-status").appendChild(el);
+  }
+}
+
+// The real device is only known once the model has loaded, so re-check after the first AI removal.
+let rembgChecked = false;
+async function recheckAiStatus() {
+  if (rembgChecked) return; rembgChecked = true;
+  try { renderPills((await api("/api/status")).ai); } catch {}
+}
+
 async function loadStatus() {
   const s = await api("/api/status");
   state.defaultStyle = s.default_style;
-  const pills = [
-    ["AI background", s.ai.rembg], ["AI upscale", s.ai.upscaler],
-    [s.ai.cuda ? `GPU: ${s.ai.device}` : "CPU only", s.ai.cuda],
-    ["Gemini", s.settings.gemini], ["Web search", s.settings.brave],
-  ];
-  $("#ai-status").innerHTML = pills.map(([n, on]) => `<span class="pill ${on ? "on" : ""}">${n}</span>`).join("");
+  state.settingsPills = [["Gemini", s.settings.gemini], ["Web search", s.settings.brave]];
+  renderPills(s.ai);
   const f = $("#settings-form");
   f.github_repo.value = s.settings.github_repo || "";
   f.font_path.value = s.settings.font_path || "";
@@ -109,15 +130,25 @@ async function runSearches() {
   }
 }
 
+function retrySearch(it) {
+  it.status = "pending"; it.error = null;
+  renderQueue();
+  if (state.current === it) renderCands();
+  runSearches();
+}
+
 function renderQueue() {
   const ul = $("#queue");
   ul.innerHTML = "";
   for (const it of state.queue) {
     const li = document.createElement("li");
     li.className = (it === state.current ? "sel " : "") + (it.status === "saved" ? "saved" : it.status === "error" ? "error" : "");
-    li.innerHTML = `<span class="nm"></span><span class="st"></span><button class="x" title="Remove">×</button>`;
+    const failed = it.status === "error";
+    li.innerHTML = `<span class="nm"></span><span class="st"></span>${failed ? '<button class="retry" title="Search again">↻ Retry</button>' : ""}<button class="x" title="Remove">×</button>`;
     $(".nm", li).textContent = it.name;
     $(".st", li).textContent = it.status === "ready" ? `${it.candidates.length}` : it.status;
+    if (failed && it.error) $(".st", li).title = it.error;
+    if (failed) $(".retry", li).onclick = (e) => { e.stopPropagation(); retrySearch(it); };
     li.onclick = () => select(it);
     $(".x", li).onclick = (e) => { e.stopPropagation(); removeItem(it); };
     ul.appendChild(li);
@@ -286,6 +317,7 @@ async function updatePreview() {
     if (pvUrl) URL.revokeObjectURL(pvUrl);
     pvUrl = URL.createObjectURL(blob);
     ["#preview", "#pv-256d", "#pv-256l", "#pv-64"].forEach((s) => ($(s).src = pvUrl));
+    if (it.style.remove_bg?.mode === "ai") recheckAiStatus();
   } catch (e) { if (seq === pvSeq) toast(e.message, true); }
   finally { clearTimeout(busy); if (seq === pvSeq) $("#pv-busy").hidden = true; }
 }

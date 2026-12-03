@@ -1,0 +1,2 @@
+# Batch files need CRLF, or cmd can misread them on PCs with core.autocrlf off.
+*.bat text eol=crlf

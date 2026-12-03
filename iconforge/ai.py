@@ -32,12 +32,35 @@ _upscale_cache: OrderedDict[str, Image.Image] = OrderedDict()
 _rembg_cache: OrderedDict[str, Image.Image] = OrderedDict()
 
 
+def _ort_cuda_loads() -> bool:
+    """Can onnxruntime really use CUDA? get_available_providers() lists CUDA whenever the GPU
+    build is installed, even if its CUDA/cuDNN DLLs are missing, so try loading the provider."""
+    try:
+        import ctypes
+        import os
+        import sys
+
+        import onnxruntime as ort
+        if "CUDAExecutionProvider" not in ort.get_available_providers():
+            return False
+        try:
+            import torch  # noqa: F401  (adds its bundled CUDA DLLs to the search path)
+        except ImportError:
+            pass
+        lib = "onnxruntime_providers_cuda.dll" if sys.platform == "win32" else "libonnxruntime_providers_cuda.so"
+        ctypes.CDLL(os.path.join(os.path.dirname(ort.__file__), "capi", lib))
+        return True
+    except Exception:
+        return False
+
+
 @lru_cache(maxsize=1)
-def status() -> dict:
-    out = {"rembg": False, "upscaler": False, "cuda": False, "device": "cpu"}
+def _static_status() -> dict:
+    out = {"rembg": False, "rembg_gpu": False, "upscaler": False, "cuda": False, "device": "cpu"}
     try:
         import rembg  # noqa: F401
         out["rembg"] = True
+        out["rembg_gpu"] = _ort_cuda_loads()
     except Exception:
         pass
     try:
@@ -49,6 +72,13 @@ def status() -> dict:
             out["device"] = torch.cuda.get_device_name(0)
     except Exception:
         pass
+    return out
+
+
+def status() -> dict:
+    out = dict(_static_status())
+    if _rembg_session is not None:  # once the model has loaded, report what it actually runs on
+        out["rembg_gpu"] = _rembg_session.inner_session.get_providers()[0] != "CPUExecutionProvider"
     return out
 
 

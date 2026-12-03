@@ -37,6 +37,7 @@ nav button.active { color: var(--text); background: var(--panel2); }
 .pills { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 .pill { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 .pill.on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.pill.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); cursor: help; }
 
 main { flex: 1; min-height: 0; }
 .tab { display: none; height: 100%; }
@@ -58,6 +59,7 @@ h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 #queue li.saved .st { color: var(--ok); }
 #queue li.error .st { color: var(--err); }
 #queue li .x { border: none; background: none; padding: 0 4px; color: var(--muted); }
+#queue li .retry { font-size: 11px; padding: 1px 6px; border-radius: 6px; }
 
 .cands-col { flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 14px; }
 .cands-head { display: flex; align-items: baseline; gap: 10px; }
