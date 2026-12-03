@@ -29,6 +29,7 @@ _rembg_session = None
 _upscaler = None
 _upscaler_name = None
 _upscale_cache: OrderedDict[str, Image.Image] = OrderedDict()
+_rembg_cache: OrderedDict[str, Image.Image] = OrderedDict()
 
 
 @lru_cache(maxsize=1)
@@ -66,11 +67,20 @@ def remove_background(img: Image.Image) -> Image.Image:
         from rembg import new_session, remove
     except ImportError as e:
         raise RuntimeError("AI background removal needs the 'ai' extra. See README > GPU features.") from e
+    # The editor re-renders on every slider change; only run the model once per image.
+    key = hashlib.md5(img.tobytes()).hexdigest() + f"{img.size}{img.mode}"
     with _lock:
-        if _rembg_session is None:
-            _rembg_session = new_session(REMBG_MODEL)
-        out = remove(img, session=_rembg_session)
-    return out.convert("RGBA")
+        out = _rembg_cache.get(key)
+        if out is None:
+            if _rembg_session is None:
+                _rembg_session = new_session(REMBG_MODEL)
+            out = remove(img, session=_rembg_session).convert("RGBA")
+            _rembg_cache[key] = out
+            while len(_rembg_cache) > 24:
+                _rembg_cache.popitem(last=False)
+        else:
+            _rembg_cache.move_to_end(key)
+    return out.copy()
 
 
 # ---------- upscaling ----------

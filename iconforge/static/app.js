@@ -273,6 +273,13 @@ async function updatePreview() {
   const it = state.current;
   if (!it?.sourceId) { $("#preview").removeAttribute("src"); ["#pv-256d", "#pv-256l", "#pv-64"].forEach((s) => $(s).removeAttribute("src")); return; }
   const seq = ++pvSeq;
+  // Show "Working…" only if the render is slow (AI steps), so quick edits don't flicker.
+  const busy = setTimeout(() => {
+    if (seq !== pvSeq) return;
+    $("#pv-busy-text").textContent = it.style.remove_bg?.mode === "ai" ? "Removing background…"
+      : it.style.upscale === "ai" ? "Upscaling…" : "Working…";
+    $("#pv-busy").hidden = false;
+  }, 200);
   try {
     const blob = await api("/api/preview", { source_id: it.sourceId, style: it.style, size: 512 });
     if (seq !== pvSeq) return;
@@ -280,6 +287,7 @@ async function updatePreview() {
     pvUrl = URL.createObjectURL(blob);
     ["#preview", "#pv-256d", "#pv-256l", "#pv-64"].forEach((s) => ($(s).src = pvUrl));
   } catch (e) { if (seq === pvSeq) toast(e.message, true); }
+  finally { clearTimeout(busy); if (seq === pvSeq) $("#pv-busy").hidden = true; }
 }
 
 $("#reset-style").onclick = () => { const it = state.current; if (!it) return; const rc = it.style.recolor; it.style = clone(state.defaultStyle); it.style.recolor = rc; loadEditor(); };
