@@ -18,11 +18,25 @@ dependencies = [
 # GPU features: AI background removal + AI upscaling.
 # Install torch with CUDA first (see README), then: uv sync --extra ai
 ai = [
+    "torch>=2.4",
+    "torchvision>=0.19",
     "rembg>=2.0.59",
-    "onnxruntime-gpu>=1.19",
+    # 1.27+ is built for CUDA 13; the cu124 torch below ships CUDA 12 runtime DLLs.
+    "onnxruntime-gpu>=1.19,<1.27",
     "spandrel>=0.4",
 ]
 dev = ["pytest>=8"]
+
+# PyPI only has CPU-only torch wheels for Windows, so without this `uv sync --extra ai`
+# replaces a CUDA torch with the CPU one. Pull torch from the CUDA index instead.
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124", marker = "sys_platform != 'darwin'" }
+torchvision = { index = "pytorch-cu124", marker = "sys_platform != 'darwin'" }
 
 [project.scripts]
 iconforge = "iconforge.cli:main"

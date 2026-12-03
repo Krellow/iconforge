@@ -56,6 +56,13 @@ def status() -> dict:
 def remove_background(img: Image.Image) -> Image.Image:
     global _rembg_session
     try:
+        # onnxruntime-gpu doesn't ship the CUDA/cuDNN runtime. On Windows it only finds them
+        # if torch (which bundles them in torch/lib) is imported first; otherwise it silently
+        # falls back to CPU.
+        import torch  # noqa: F401
+    except ImportError:
+        pass
+    try:
         from rembg import new_session, remove
     except ImportError as e:
         raise RuntimeError("AI background removal needs the 'ai' extra. See README > GPU features.") from e

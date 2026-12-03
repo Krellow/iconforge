@@ -36,14 +36,13 @@ Then double-click `start.bat`. On first run it installs [uv](https://docs.astral
 Optional. Without them, IconForge falls back to colour-key background removal and plain Lanczos resizing.
 
 ```bash
-uv pip install torch --index-url https://download.pytorch.org/whl/cu124
-```
-
-```bash
 uv sync --extra ai
 ```
 
-Models download on first use, into `.cache/models` (Real-ESRGAN) and `~/.u2net` (BiRefNet). The header shows which features are active and which GPU is in use.
+This pulls CUDA 12.4 torch from the PyTorch index (configured in `pyproject.toml`), so no separate torch install is needed.
+Needs an NVIDIA driver that supports CUDA 12.4 or newer.
+
+Models download on first use, into `.cache/models` (Real-ESRGAN) and `~/.rembg/models` (BiRefNet, about 1 GB). The header shows which features are active and which GPU is in use.
 
 ### API keys (optional)
 
