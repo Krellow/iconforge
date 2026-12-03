@@ -259,6 +259,16 @@ async def runtime_error(_, exc: RuntimeError):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
+@app.middleware("http")
+async def revalidate_ui(request, call_next):
+    """Make the browser revalidate the UI files on every load. Without this it can keep an old
+    app.js after an update while loading the new index.html, and the page breaks."""
+    response = await call_next(request)
+    if not request.url.path.startswith(("/api/", "/icons/")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 ICONS_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/icons", StaticFiles(directory=ICONS_DIR), name="icons")
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
