@@ -74,13 +74,13 @@ def load_settings() -> dict:
             data = {}
     return {
         "gemini_api_key": os.environ.get("GEMINI_API_KEY") or data.get("gemini_api_key", ""),
-        "gemini_model": data.get("gemini_model", "gemini-2.5-flash"),
+        "gemini_model": data.get("gemini_model", "gemini-flash-lite-latest"),
         "brave_api_key": os.environ.get("BRAVE_API_KEY") or data.get("brave_api_key", ""),
         "auto_push": bool(data.get("auto_push", False)),
         "font_path": data.get("font_path", ""),
         "github_repo": data.get("github_repo") or detect_github_repo(),
         "upscale_model": data.get("upscale_model", "RealESRGAN_x4plus_anime_6B"),
-        "gemini_image_model": data.get("gemini_image_model", "gemini-2.5-flash-image"),
+        "gemini_image_model": data.get("gemini_image_model", "gemini-3.1-flash-image"),
     }
 
 

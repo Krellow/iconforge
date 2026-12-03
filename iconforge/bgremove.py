@@ -19,6 +19,7 @@ import urllib.request
 import httpx
 from PIL import Image, ImageChops, ImageFilter
 
+from . import gemini
 from .config import CACHE_DIR
 
 MODEL_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx"
@@ -104,7 +105,7 @@ def _gemini(img: Image.Image, settings: dict) -> Image.Image:
     key = settings.get("gemini_api_key")
     if not key:
         raise RuntimeError("Gemini background removal needs a Gemini API key (Settings).")
-    model = settings.get("gemini_image_model") or "gemini-2.5-flash-image"
+    model = settings.get("gemini_image_model") or "gemini-3.1-flash-image"
     screen = _screen_for(img)
     hex_ = "#00FF00" if screen == "green" else "#FF00FF"
     buf = io.BytesIO()
@@ -122,16 +123,11 @@ def _gemini(img: Image.Image, settings: dict) -> Image.Image:
         "generationConfig": {"responseModalities": ["IMAGE"]},
     }
     try:
-        r = httpx.post(GEMINI_API.format(model=model), params={"key": key}, json=body, timeout=90)
+        r = httpx.post(GEMINI_API.format(model=model), headers=gemini.headers(key), json=body, timeout=90)
     except httpx.HTTPError as e:
-        raise RuntimeError(f"Gemini request failed: {e}") from e
-    if r.status_code == 429:
-        if "limit: 0" in r.text:
-            raise RuntimeError("Your Gemini key has no free image quota (Google's free tier allows 0 image "
-                               "requests); it needs billing enabled. Use 'AI (local, CPU)' instead.")
-        raise RuntimeError("Gemini quota reached. Try again later, or use 'AI (local, CPU)'.")
+        raise RuntimeError(f"Could not reach Gemini ({type(e).__name__}).") from None
     if r.status_code >= 400:
-        raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:200]}")
+        raise RuntimeError(gemini.explain_error(r.status_code, r.text, image=True))
     for part in r.json()["candidates"][0]["content"].get("parts", []):
         inline = part.get("inlineData") or part.get("inline_data")
         if inline:

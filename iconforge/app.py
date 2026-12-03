@@ -186,7 +186,7 @@ async def generate(req: GenReq):
     try:
         data = await generate_icon(req.name, req.prompt, s)
     except Exception as e:
-        raise HTTPException(502, str(e))
+        raise HTTPException(502, str(e))  # messages from gemini.py never contain the key
     return await asyncio.to_thread(store_source, data, "image/png", "AI generated")
 
 
