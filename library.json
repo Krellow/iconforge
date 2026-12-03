@@ -87,6 +87,49 @@
       "created": "2026-12-03T10:18:52Z",
       "updated": "2026-12-03T10:18:52Z"
     },
+    "github": {
+      "name": "Github",
+      "url": "https://github.com/Shakil-Shahadat/awesome-piracy",
+      "tags": [],
+      "origin": "AI generated",
+      "style": {
+        "bg": {
+          "mode": "transparent",
+          "color": "#1c1c1e",
+          "color2": "#3a3a3c",
+          "angle": 135
+        },
+        "radius": 22,
+        "padding": 16,
+        "offset_x": 0,
+        "offset_y": 0,
+        "trim": true,
+        "remove_bg": {
+          "mode": "gemini",
+          "tolerance": 24
+        },
+        "upscale": "auto",
+        "recolor": null,
+        "border": {
+          "width": 0,
+          "color": "#ffffff"
+        },
+        "shadow": false,
+        "label": {
+          "text": "",
+          "color": "#ffffff",
+          "size": 13,
+          "position": "bottom",
+          "bold": true,
+          "band": false
+        }
+      },
+      "sizes": [
+        256
+      ],
+      "created": "2026-12-03T11:49:31Z",
+      "updated": "2026-12-03T11:49:31Z"
+    },
     "numaxofficial": {
       "name": "Numaxofficial",
       "url": "https://numaxofficial.website/master/",
