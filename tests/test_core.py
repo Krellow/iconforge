@@ -26,11 +26,11 @@ def test_match_score():
 
 def test_render_sizes_and_corners():
     out = render_sizes(render_master(logo(), {}))
-    assert set(out) == {256, 512}
-    big = out[512]
-    assert big.size == (512, 512)
-    assert big.getpixel((0, 0))[3] == 0          # rounded corner is transparent
-    assert big.getpixel((256, 256))[3] == 255     # centre is filled
+    assert set(out) == {256}
+    icon = out[256]
+    assert icon.size == (256, 256)
+    assert icon.getpixel((0, 0))[3] == 0          # rounded corner is transparent
+    assert icon.getpixel((128, 128))[3] == 255    # centre is filled
 
 
 def test_auto_bg_extends_opaque_logo():

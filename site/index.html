@@ -28,7 +28,6 @@ main { padding:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax
 <header>
   <h1>IconForge</h1>
   <input id="q" placeholder="Search icons…" autofocus>
-  <select id="size"><option>512</option><option>256</option></select>
   <span class="count" id="count"></span>
 </header>
 <main id="grid"></main>
@@ -40,7 +39,7 @@ const repo = location.hostname.endsWith("github.io")
 let lib = { icons: {} };
 fetch("library.json").then(r => r.json()).then(d => { lib = d; render(); });
 function render() {
-  const q = document.getElementById("q").value.toLowerCase().trim(), size = document.getElementById("size").value;
+  const q = document.getElementById("q").value.toLowerCase().trim(), size = 256;
   const items = Object.entries(lib.icons).filter(([s, e]) => !q || s.includes(q) || e.name.toLowerCase().includes(q) || (e.tags || []).some(t => t.toLowerCase().includes(q)));
   document.getElementById("count").textContent = `${items.length} icons`;
   const grid = document.getElementById("grid"); grid.innerHTML = "";
@@ -59,7 +58,6 @@ function render() {
   }
 }
 document.getElementById("q").oninput = render;
-document.getElementById("size").onchange = render;
 </script>
 </body>
 </html>

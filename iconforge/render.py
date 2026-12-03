@@ -1,7 +1,7 @@
 """Turn a source image + style into finished square icons.
 
-Everything is drawn on a 1024px master canvas, then downscaled to each output size,
-so 256 and 512 always look identical.
+Everything is drawn on a 1024px master canvas,
+then downscaled to the output size (256px).
 """
 from __future__ import annotations
 

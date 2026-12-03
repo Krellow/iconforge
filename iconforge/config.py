@@ -16,7 +16,7 @@ LIBRARY_FILE = ROOT / "library.json"
 CACHE_DIR = ROOT / ".cache"
 LOCAL_CONFIG = ROOT / "config.local.json"
 
-SIZES = (256, 512)
+SIZES = (256,)
 
 # The house style. Every field can be overridden per icon in the editor.
 DEFAULT_STYLE: dict = {

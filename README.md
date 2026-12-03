@@ -4,7 +4,7 @@ Search, edit and manage square logo icons for bookmarks, start pages and launche
 The icons live in this repo, so every PC sees the same library and every icon has a permanent link.
 
 ```
-https://cdn.jsdelivr.net/gh/<owner>/iconforge@main/icons/512/<name>.png
+https://cdn.jsdelivr.net/gh/<owner>/iconforge@main/icons/256/<name>.png
 ```
 
 ## What it does
@@ -16,7 +16,7 @@ https://cdn.jsdelivr.net/gh/<owner>/iconforge@main/icons/512/<name>.png
    - manual: upload, paste (Ctrl+V), drag and drop, image URL, or AI generation through Gemini
 2. **Pick.** Candidates show in a grid grouped by source, with their resolution (low-res ones are flagged).
 3. **Edit.** Background (auto, solid, gradient or none), corner radius, padding, nudge, border, shadow, recolour, background removal (colour key or AI), upscaling (AI or plain), and a text label.
-4. **Save.** Writes `icons/256/` and `icons/512/`, keeps the original in `icons/source/`, and records the name, URL, tags and style in `library.json`, so any icon can be re-edited later.
+4. **Save.** Writes `icons/256/`, keeps the original in `icons/source/`, and records the name, URL, tags and style in `library.json`, so any icon can be re-edited later.
 5. **Sync.** Commit and push from the UI, or turn on auto-push in Settings.
 
 Every push also updates the **gallery** on GitHub Pages: search the library and click an icon to copy its link.
@@ -82,7 +82,6 @@ A dark rounded square (`#1c1c1e`, 22% radius) with the logo centred and 16% padd
 
 ```
 icons/256/<slug>.png     finished icons
-icons/512/<slug>.png
 icons/source/<slug>.png  originals, used for re-editing
 library.json             name, url, tags, style per icon
 iconforge/               app (FastAPI backend + static UI)

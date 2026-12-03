@@ -1,4 +1,4 @@
-"""The icon library: icons/{256,512,source}/<slug>.png + library.json (name, url, tags, style).
+"""The icon library: icons/{256,source}/<slug>.png + library.json (name, url, tags, style).
 
 The untouched source image and the style are kept, so any icon can be re-edited later.
 """
@@ -30,7 +30,8 @@ def load() -> dict:
 
 def _write(lib: dict) -> None:
     lib["icons"] = dict(sorted(lib["icons"].items()))
-    LIBRARY_FILE.write_text(json.dumps(lib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # newline="\n": keep LF on Windows too, so saves from different PCs don't rewrite every line.
+    LIBRARY_FILE.write_text(json.dumps(lib, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def unique_slug(name: str, lib: dict, keep: str | None = None) -> str:

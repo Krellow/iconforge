@@ -301,7 +301,7 @@ async function save(next = false) {
     });
     it.slug = entry.slug; it.overwrite = true; it.status = "saved";
     renderQueue();
-    toast(`Saved icons/512/${entry.slug}.png` + (entry.git ? (entry.git.ok ? " · pushed" : " · push failed") : ""), entry.git && !entry.git.ok);
+    toast(`Saved icons/256/${entry.slug}.png` + (entry.git ? (entry.git.ok ? " · pushed" : " · push failed") : ""), entry.git && !entry.git.ok);
     if (next) {
       const i = state.queue.indexOf(it);
       const nxt = state.queue.slice(i + 1).find((q) => q.status !== "saved") || state.queue.find((q) => q.status !== "saved");
@@ -321,7 +321,7 @@ async function loadLibrary() {
 }
 function renderLibrary() {
   const lib = state.library; if (!lib) return;
-  const q = $("#lib-search").value.toLowerCase().trim(), size = $("#lib-size").value;
+  const q = $("#lib-search").value.toLowerCase().trim(), size = 256;
   const entries = Object.entries(lib.icons).filter(([slug, e]) =>
     !q || slug.includes(q) || e.name.toLowerCase().includes(q) || (e.tags || []).some((t) => t.toLowerCase().includes(q)) || (e.url || "").includes(q));
   $("#lib-count").textContent = `${entries.length} of ${Object.keys(lib.icons).length} icons`;
@@ -345,7 +345,6 @@ function renderLibrary() {
   }
 }
 $("#lib-search").oninput = renderLibrary;
-$("#lib-size").onchange = renderLibrary;
 $("#sync").onclick = async () => {
   const b = $("#sync"); b.disabled = true;
   try { const r = await api("/api/git/sync", { message: "Update icons" }); toast(r.ok ? "Synced with GitHub" : "Push failed: " + r.log.slice(-200), !r.ok); }

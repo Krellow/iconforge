@@ -60,7 +60,7 @@ def cmd_add(args) -> None:
         master = render_master(src, style, settings, source_key=best["id"])
         entry = library.save_icon(it["name"], src, render_sizes(master), url=res["url"], style=style,
                                   origin=best["source"])
-        print(f"  ✓ {it['name']} -> icons/512/{entry['slug']}.png  (from {best['source']}, {len(cands)} candidates)")
+        print(f"  ✓ {it['name']} -> icons/256/{entry['slug']}.png  (from {best['source']}, {len(cands)} candidates)")
     if args.push:
         print(library.git_sync(f"Add {len(items)} icons")["log"])
 
